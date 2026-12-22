@@ -273,7 +273,7 @@ resource "azurerm_subnet_route_table_association" "shir" {
 # ---------------------------------------------------------------------------
 
 locals {
-  private_dns_zones = var.enable_private_endpoints ? {
+  private_dns_zones = var.enable_private_endpoints && local.has_vnet ? {
     adf_portal = "privatelink.adf.azure.com"
     adf        = "privatelink.datafactory.azure.net"
     key_vault  = "privatelink.vaultcore.azure.net"

@@ -34,13 +34,13 @@ output "shir_name" {
 }
 
 output "shir_primary_auth_key_secret_id" {
-  description = "Key Vault Secret ID storing the SHIR primary authorization key (null if Key Vault not supplied)."
-  value       = var.key_vault_id != null ? azurerm_key_vault_secret.shir_primary_key[0].id : null
+  description = "Key Vault Secret ID storing the SHIR primary authorization key (null if Key Vault secrets disabled)."
+  value       = var.enable_key_vault_secrets ? azurerm_key_vault_secret.shir_primary_key[0].id : null
 }
 
 output "shir_secondary_auth_key_secret_id" {
-  description = "Key Vault Secret ID storing the SHIR secondary authorization key (null if Key Vault not supplied)."
-  value       = var.key_vault_id != null ? azurerm_key_vault_secret.shir_secondary_key[0].id : null
+  description = "Key Vault Secret ID storing the SHIR secondary authorization key (null if Key Vault secrets disabled)."
+  value       = var.enable_key_vault_secrets ? azurerm_key_vault_secret.shir_secondary_key[0].id : null
 }
 
 output "dcr_id" {

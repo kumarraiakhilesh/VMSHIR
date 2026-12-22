@@ -151,6 +151,12 @@ variable "enable_accelerated_networking" {
   default     = true
 }
 
+variable "enable_key_vault_secrets" {
+  description = "Store break-glass VM admin password and SHIR authorization keys in Key Vault. Must be known at plan time."
+  type        = bool
+  default     = false
+}
+
 variable "key_vault_id" {
   description = "Optional Key Vault ID to store break-glass VM admin password and SHIR authorization keys."
   type        = string
@@ -173,8 +179,14 @@ variable "validation_script_blob_uri" {
   default     = null
 }
 
+variable "enable_script_storage_rbac" {
+  description = "Grant the VM Managed Identity least-privilege Storage Blob Data Reader on script_storage_container_id. Must be known at plan time."
+  type        = bool
+  default     = false
+}
+
 variable "script_storage_container_id" {
-  description = "Optional Azure Storage container Resource Manager ID hosting bootstrap scripts. When set, the module grants the VM Managed Identity least-privilege Storage Blob Data Reader on that container."
+  description = "Optional Azure Storage container ID hosting bootstrap scripts."
   type        = string
   default     = null
 }

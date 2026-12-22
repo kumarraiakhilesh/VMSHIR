@@ -51,9 +51,9 @@ resource "azurerm_data_factory_integration_runtime_self_hosted" "this" {
   description     = var.shir_description
 }
 
-# Persist break-glass password and SHIR authorization keys in Key Vault (when provided)
+# Persist break-glass password and SHIR authorization keys in Key Vault (when enabled)
 resource "azurerm_key_vault_secret" "vm_admin_password" {
-  count        = var.key_vault_id != null ? 1 : 0
+  count        = var.enable_key_vault_secrets ? 1 : 0
   name         = "${var.name_prefix}-vm-admin-password"
   value        = local.effective_admin_password
   key_vault_id = var.key_vault_id
@@ -62,7 +62,7 @@ resource "azurerm_key_vault_secret" "vm_admin_password" {
 }
 
 resource "azurerm_key_vault_secret" "shir_primary_key" {
-  count        = var.key_vault_id != null ? 1 : 0
+  count        = var.enable_key_vault_secrets ? 1 : 0
   name         = "${var.name_prefix}-shir-primary-auth-key"
   value        = azurerm_data_factory_integration_runtime_self_hosted.this.primary_authorization_key
   key_vault_id = var.key_vault_id
@@ -71,7 +71,7 @@ resource "azurerm_key_vault_secret" "shir_primary_key" {
 }
 
 resource "azurerm_key_vault_secret" "shir_secondary_key" {
-  count        = var.key_vault_id != null ? 1 : 0
+  count        = var.enable_key_vault_secrets ? 1 : 0
   name         = "${var.name_prefix}-shir-secondary-auth-key"
   value        = azurerm_data_factory_integration_runtime_self_hosted.this.secondary_authorization_key
   key_vault_id = var.key_vault_id
@@ -283,7 +283,7 @@ resource "azurerm_monitor_data_collection_rule_association" "this" {
 
 # Least-privilege RBAC for VM Managed Identity to fetch bootstrap scripts without SAS tokens
 resource "azurerm_role_assignment" "script_blob_reader" {
-  count                = var.script_storage_container_id != null ? 1 : 0
+  count                = var.enable_script_storage_rbac ? 1 : 0
   scope                = var.script_storage_container_id
   role_definition_name = "Storage Blob Data Reader"
   principal_id         = azurerm_windows_virtual_machine.this.identity[0].principal_id

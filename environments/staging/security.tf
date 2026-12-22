@@ -20,7 +20,7 @@ resource "azurerm_key_vault" "staging" {
 }
 
 resource "azurerm_private_endpoint" "key_vault" {
-  count               = var.enable_private_endpoints && var.create_key_vault && local.private_endpoint_subnet_id != null ? 1 : 0
+  count               = var.enable_private_endpoints && var.create_key_vault && local.has_private_endpoint_subnet ? 1 : 0
   name                = "pe-${local.names.kv}"
   location            = local.location
   resource_group_name = local.resource_group_name
@@ -50,16 +50,16 @@ resource "azurerm_role_assignment" "deployer_kv_secrets_officer" {
 
 # Least-privilege RBAC for SHIR VM Managed Identity to read Key Vault secrets
 resource "azurerm_role_assignment" "shir_vm_kv_secrets_user" {
-  count                = var.create_key_vault ? 1 : 0
-  scope                = azurerm_key_vault.staging[0].id
+  count                = local.has_key_vault ? 1 : 0
+  scope                = local.key_vault_id
   role_definition_name = "Key Vault Secrets User"
   principal_id         = module.shir_vm.vm_principal_id
 }
 
 # Least-privilege RBAC for ADF Managed Identity to read Key Vault secrets
 resource "azurerm_role_assignment" "adf_kv_secrets_user" {
-  count                = var.create_key_vault ? 1 : 0
-  scope                = azurerm_key_vault.staging[0].id
+  count                = local.has_key_vault ? 1 : 0
+  scope                = local.key_vault_id
   role_definition_name = "Key Vault Secrets User"
   principal_id         = local.data_factory_principal_id
 }

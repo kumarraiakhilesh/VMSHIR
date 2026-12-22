@@ -11,6 +11,11 @@ locals {
   resource_group_name = var.create_resource_group ? azurerm_resource_group.staging[0].name : data.azurerm_resource_group.existing[0].name
   location            = var.create_resource_group ? azurerm_resource_group.staging[0].location : data.azurerm_resource_group.existing[0].location
 
+  # Plan-time-known booleans for count/for_each (avoids "Invalid count argument")
+  has_vnet                    = var.create_networking || var.existing_vnet_id != null
+  has_private_endpoint_subnet = var.create_networking || var.existing_private_endpoint_subnet_id != null
+  has_key_vault               = var.create_key_vault || var.existing_key_vault_id != null
+
   vnet_id                    = var.create_networking ? azurerm_virtual_network.staging[0].id : var.existing_vnet_id
   shir_subnet_id             = var.create_networking ? azurerm_subnet.shir[0].id : var.existing_shir_subnet_id
   private_endpoint_subnet_id = var.create_networking ? azurerm_subnet.private_endpoints[0].id : var.existing_private_endpoint_subnet_id

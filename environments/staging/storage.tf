@@ -23,7 +23,7 @@ resource "azurerm_storage_account" "staging" {
 }
 
 resource "azurerm_private_endpoint" "storage_blob" {
-  count               = var.enable_private_endpoints && var.create_storage_account && local.private_endpoint_subnet_id != null ? 1 : 0
+  count               = var.enable_private_endpoints && var.create_storage_account && local.has_private_endpoint_subnet ? 1 : 0
   name                = "pe-${local.names.sa}-blob"
   location            = local.location
   resource_group_name = local.resource_group_name
@@ -51,23 +51,21 @@ resource "azurerm_storage_container" "scripts" {
 }
 
 resource "azurerm_storage_blob" "install_shir" {
-  name                   = "install-shir.ps1"
-  storage_account_name   = local.storage_account_name
-  storage_container_name = azurerm_storage_container.scripts.name
-  type                   = "Block"
-  content_type           = "text/plain"
-  source                 = "${path.module}/../../modules/shir-vm/scripts/install-shir.ps1"
-  content_md5            = filemd5("${path.module}/../../modules/shir-vm/scripts/install-shir.ps1")
+  name                 = "install-shir.ps1"
+  storage_container_id = azurerm_storage_container.scripts.id
+  type                 = "Block"
+  content_type         = "text/plain"
+  source               = "${path.module}/../../modules/shir-vm/scripts/install-shir.ps1"
+  content_md5          = filemd5("${path.module}/../../modules/shir-vm/scripts/install-shir.ps1")
 }
 
 resource "azurerm_storage_blob" "validate_shir" {
-  name                   = "validate-shir-connectivity.ps1"
-  storage_account_name   = local.storage_account_name
-  storage_container_name = azurerm_storage_container.scripts.name
-  type                   = "Block"
-  content_type           = "text/plain"
-  source                 = "${path.module}/../../modules/shir-vm/scripts/validate-shir-connectivity.ps1"
-  content_md5            = filemd5("${path.module}/../../modules/shir-vm/scripts/validate-shir-connectivity.ps1")
+  name                 = "validate-shir-connectivity.ps1"
+  storage_container_id = azurerm_storage_container.scripts.id
+  type                 = "Block"
+  content_type         = "text/plain"
+  source               = "${path.module}/../../modules/shir-vm/scripts/validate-shir-connectivity.ps1"
+  content_md5          = filemd5("${path.module}/../../modules/shir-vm/scripts/validate-shir-connectivity.ps1")
 }
 
 # Private container for controlled SHIR connectivity & pipeline validation task
@@ -79,13 +77,12 @@ resource "azurerm_storage_container" "validation" {
 }
 
 resource "azurerm_storage_blob" "validation_marker" {
-  count                  = var.create_validation_pipeline ? 1 : 0
-  name                   = "input/shir-healthcheck.txt"
-  storage_account_name   = local.storage_account_name
-  storage_container_name = azurerm_storage_container.validation[0].name
-  type                   = "Block"
-  content_type           = "text/plain"
-  source_content         = "STAGING SHIR VALIDATION PAYLOAD - Environment=${var.environment} - ManagedBy=Terraform\n"
+  count                = var.create_validation_pipeline ? 1 : 0
+  name                 = "input/shir-healthcheck.txt"
+  storage_container_id = azurerm_storage_container.validation[0].id
+  type                 = "Block"
+  content_type         = "text/plain"
+  source_content       = "STAGING SHIR VALIDATION PAYLOAD - Environment=${var.environment} - ManagedBy=Terraform\n"
 }
 
 # Grant staging ADF Managed Identity least-privilege access to validation container

@@ -14,7 +14,7 @@ resource "azurerm_data_factory" "staging" {
 }
 
 resource "azurerm_private_endpoint" "adf" {
-  count               = var.enable_private_endpoints && var.create_data_factory && local.private_endpoint_subnet_id != null ? 1 : 0
+  count               = var.enable_private_endpoints && var.create_data_factory && local.has_private_endpoint_subnet ? 1 : 0
   name                = "pe-${local.names.adf}"
   location            = local.location
   resource_group_name = local.resource_group_name
@@ -35,7 +35,7 @@ resource "azurerm_private_endpoint" "adf" {
 }
 
 resource "azurerm_private_endpoint" "adf_portal" {
-  count               = var.enable_private_endpoints && var.create_data_factory && local.private_endpoint_subnet_id != null ? 1 : 0
+  count               = var.enable_private_endpoints && var.create_data_factory && local.has_private_endpoint_subnet ? 1 : 0
   name                = "pe-${local.names.adf}-portal"
   location            = local.location
   resource_group_name = local.resource_group_name
@@ -76,8 +76,10 @@ module "shir_vm" {
   data_disk_size_gb           = var.data_disk_size_gb
   enable_encryption_at_host   = var.enable_encryption_at_host
   enable_entra_id_login       = var.enable_entra_id_login
+  enable_key_vault_secrets    = local.has_key_vault
   key_vault_id                = local.key_vault_id
   log_analytics_workspace_id  = local.log_analytics_workspace_id
+  enable_script_storage_rbac  = true
   script_storage_container_id = azurerm_storage_container.scripts.id
   install_script_blob_uri     = azurerm_storage_blob.install_shir.url
   validation_script_blob_uri  = azurerm_storage_blob.validate_shir.url
