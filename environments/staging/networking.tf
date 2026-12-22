@@ -278,8 +278,9 @@ resource "azurerm_subnet_route_table_association" "shir" {
 # Private DNS Zones & Links (production-parity private name resolution)
 # ---------------------------------------------------------------------------
 
+
 locals {
-  private_dns_zones = var.enable_private_endpoints && local.vnet_id != null ? {
+  private_dns_zones = var.enable_private_endpoints ? {
     adf_portal = "privatelink.adf.azure.com"
     adf        = "privatelink.datafactory.azure.net"
     key_vault  = "privatelink.vaultcore.azure.net"
@@ -287,21 +288,13 @@ locals {
   } : {}
 }
 
-locals {
-  private_dns_zones = {
-    blob = azurerm_private_dns_zone.blob.name
-    vault = azurerm_private_dns_zone.vault.name
-  }
-}
-
 resource "azurerm_private_dns_zone" "this" {
-  for_each = {
-    blob  = "privatelink.blob.core.windows.net"
-    vault = "privatelink.vaultcore.azure.net"
-  }
-
-  name = each.value
+  for_each            = local.private_dns_zones
+  name                = each.value
+  resource_group_name = local.resource_group_name
+  tags                = local.common_tags
 }
+
 
 resource "azurerm_private_dns_zone_virtual_network_link" "this" {
   for_each              = local.private_dns_zones
@@ -312,3 +305,15 @@ resource "azurerm_private_dns_zone_virtual_network_link" "this" {
   registration_enabled  = false
   tags                  = local.common_tags
 }
+
+
+resource "azurerm_private_dns_zone_virtual_network_link" "this" {
+  for_each              = local.private_dns_zones
+  name                  = "pdnslink-${each.key}-${local.env_short}"
+  resource_group_name   = local.resource_group_name
+  private_dns_zone_name = azurerm_private_dns_zone.this[each.key].name
+  virtual_network_id    = local.vnet_id
+  registration_enabled  = false
+  tags                  = local.common_tags
+}
+
