@@ -1,0 +1,100 @@
+# Copy this file to staging.tfvars (gitignored) and populate environment-specific values.
+# Run: terraform plan -var-file="staging.tfvars"
+
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location        = "centralindia"
+project         = "dp"
+owner           = "data-platform-team@company.com"
+cost_center     = "data-platform-staging"
+target_quarter  = "2026-Q3"
+
+# ---------------------------------------------------------------------------
+# Integration mode with parallel task:
+#   staging-environment-infra-setup-and-resource-provisioning
+# Keep true for a standalone staging deployment, or flip individual flags to
+# false and fill in existing_* IDs/names when those resources already exist.
+# ---------------------------------------------------------------------------
+create_resource_group  = true
+create_networking      = true
+create_bastion         = true
+create_data_factory    = true
+create_key_vault       = true
+create_monitoring      = true
+create_storage_account = true
+
+# Examples when reusing existing staging infrastructure:
+# create_resource_group             = false
+# existing_resource_group_name      = "rg-dp-staging"
+# create_networking                 = false
+# existing_vnet_id                  = "/subscriptions/.../virtualNetworks/vnet-dp-stg"
+# existing_shir_subnet_id           = "/subscriptions/.../subnets/snet-shir-stg"
+# existing_private_endpoint_subnet_id = "/subscriptions/.../subnets/snet-pe-stg"
+# create_data_factory               = false
+# existing_data_factory_name        = "adf-dp-hybrid-stg"
+# existing_data_factory_rg_name     = "rg-dp-staging"
+# create_key_vault                  = false
+# existing_key_vault_id             = "/subscriptions/.../vaults/kv-dp-stg"
+# create_monitoring                 = false
+# existing_log_analytics_workspace_id = "/subscriptions/.../workspaces/law-dp-stg"
+# create_storage_account            = false
+# existing_storage_account_name     = "stdpstg01"
+# existing_storage_account_rg_name  = "rg-dp-staging"
+
+# ---------------------------------------------------------------------------
+# Networking, DNS, Firewall & Proxy
+# ---------------------------------------------------------------------------
+vnet_address_space           = ["10.20.0.0/16"]
+shir_subnet_cidr             = "10.20.1.0/24"
+private_endpoint_subnet_cidr = "10.20.2.0/24"
+bastion_subnet_cidr          = "10.20.3.0/26"
+approved_management_cidrs    = [] # e.g. ["10.10.0.0/24"] for corp VPN/jumpbox
+dns_servers                  = [] # e.g. ["10.0.0.10", "10.0.0.11"] for hybrid DNS
+
+# Optional Azure Firewall / NVA private IP for 0.0.0.0/0 forced tunneling
+firewall_private_ip    = null
+strict_egress_firewall = false
+
+# Production-parity Private Endpoints & Private DNS Zones
+enable_private_endpoints              = true
+storage_public_network_access_enabled = true # set false when running TF from a private VNet agent
+key_vault_public_network_access_enabled = true
+
+# Optional corporate HTTP/HTTPS proxy settings
+proxy_server      = ""
+proxy_cidr        = null
+proxy_bypass_list = "localhost;127.0.0.1;169.254.169.254;*.internal.cloudapp.net"
+
+# Optional hybrid/on-prem outbound rules (uncomment as needed)
+additional_outbound_rules = [
+  # {
+  #   name                       = "Allow-Outbound-OnPrem-SQL"
+  #   priority                   = 200
+  #   protocol                   = "Tcp"
+  #   destination_port_range     = "1433"
+  #   destination_address_prefix = "10.50.0.0/16"
+  # }
+]
+
+# ---------------------------------------------------------------------------
+# VM Sizing, Hardening & RBAC
+# ---------------------------------------------------------------------------
+vm_size                   = "Standard_D4s_v5"
+vm_zone                   = null
+enable_data_disk          = true
+data_disk_size_gb         = 128
+enable_encryption_at_host = false # set true after enabling Microsoft.Compute/EncryptionAtHost
+enable_entra_id_login     = true
+enable_auto_shutdown      = false
+auto_shutdown_time        = "2000"
+
+# Replace with real Microsoft Entra ID group Object IDs
+authorized_admin_group_object_id  = null
+authorized_reader_group_object_id = null
+
+# ---------------------------------------------------------------------------
+# Monitoring, Alerting & Validation
+# ---------------------------------------------------------------------------
+log_retention_days         = 90
+alert_email_receivers      = ["data-platform-alerts@company.com"]
+create_validation_pipeline = true
+extra_validation_endpoints = []

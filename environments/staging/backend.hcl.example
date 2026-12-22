@@ -1,0 +1,8 @@
+# Copy to backend.hcl (gitignored) and uncomment backend "azurerm" {} in versions.tf
+# Usage: terraform init -backend-config=backend.hcl
+
+resource_group_name  = "rg-terraform-state-stg"
+storage_account_name = "sttfstatedpstg001"
+container_name       = "tfstate"
+key                  = "staging/shir-vm.terraform.tfstate"
+use_azuread_auth     = true

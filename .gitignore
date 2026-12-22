@@ -1,0 +1,23 @@
+# Terraform-managed files and state
+**/.terraform/*
+**/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Secret / environment-specific variable files
+*.tfvars
+!*.tfvars.example
+backend.hcl
+!backend.hcl.example
+
+# Temporary Office/OS files
+~$*
+.DS_Store
+Thumbs.db
