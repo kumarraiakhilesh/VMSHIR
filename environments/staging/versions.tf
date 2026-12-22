@@ -12,7 +12,12 @@ terraform {
     }
   }
 
-  # Configure remote state before staging deployment:
-  #   terraform init -backend-config=backend.hcl
-  # backend "azurerm" {}
+  backend "azurerm" {
+    resource_group_name  = "rg-tfstate-dp-stg"
+    storage_account_name = "sttfstatedpstg4130"
+    container_name       = "tfstate"
+    key                  = "staging/shir-vm.terraform.tfstate"
+    use_azuread_auth     = true
+    use_oidc             = true
+  }
 }
