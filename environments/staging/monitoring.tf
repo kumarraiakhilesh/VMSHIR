@@ -24,9 +24,6 @@ resource "azurerm_monitor_diagnostic_setting" "adf" {
   enabled_log {
     category = "TriggerRuns"
   }
-  enabled_log {
-    category = "IntegrationRuntimeMetrics"
-  }
 
   enabled_metric {
     category = "AllMetrics"
