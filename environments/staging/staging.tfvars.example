@@ -1,7 +1,7 @@
 # Copy this file to staging.tfvars (gitignored) and populate environment-specific values.
 # Run: terraform plan -var-file="staging.tfvars"
 
-subscription_id = "00000000-0000-0000-0000-000000000000"
+subscription_id = "515d4c2d-3f95-49f2-b172-5b05a3a0200a"
 location        = "centralindia"
 project         = "dp"
 owner           = "data-platform-team@company.com"
