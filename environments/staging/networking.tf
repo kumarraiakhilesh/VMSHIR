@@ -295,18 +295,6 @@ resource "azurerm_private_dns_zone" "this" {
   tags                = local.common_tags
 }
 
-
-resource "azurerm_private_dns_zone_virtual_network_link" "this" {
-  for_each              = local.private_dns_zones
-  name                  = "pdnslink-${each.key}-${local.env_short}"
-  resource_group_name   = local.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.this[each.key].name
-  virtual_network_id    = local.vnet_id
-  registration_enabled  = false
-  tags                  = local.common_tags
-}
-
-
 resource "azurerm_private_dns_zone_virtual_network_link" "this" {
   for_each              = local.private_dns_zones
   name                  = "pdnslink-${each.key}-${local.env_short}"
