@@ -287,11 +287,20 @@ locals {
   } : {}
 }
 
+locals {
+  private_dns_zones = {
+    blob = azurerm_private_dns_zone.blob.name
+    vault = azurerm_private_dns_zone.vault.name
+  }
+}
+
 resource "azurerm_private_dns_zone" "this" {
-  for_each            = local.private_dns_zones
-  name                = each.value
-  resource_group_name = local.resource_group_name
-  tags                = local.common_tags
+  for_each = {
+    blob  = "privatelink.blob.core.windows.net"
+    vault = "privatelink.vaultcore.azure.net"
+  }
+
+  name = each.value
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "this" {
