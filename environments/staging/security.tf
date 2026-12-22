@@ -50,7 +50,7 @@ resource "azurerm_role_assignment" "deployer_kv_secrets_officer" {
 
 # Least-privilege RBAC for SHIR VM Managed Identity to read Key Vault secrets
 resource "azurerm_role_assignment" "shir_vm_kv_secrets_user" {
-  count                = local.key_vault_id != null ? 1 : 0
+ count = var.create_key_vault ? 1 : 0
   scope                = local.key_vault_id
   role_definition_name = "Key Vault Secrets User"
   principal_id         = module.shir_vm.vm_principal_id
@@ -58,8 +58,8 @@ resource "azurerm_role_assignment" "shir_vm_kv_secrets_user" {
 
 # Least-privilege RBAC for ADF Managed Identity to read Key Vault secrets
 resource "azurerm_role_assignment" "adf_kv_secrets_user" {
-  count                = local.key_vault_id != null ? 1 : 0
-  scope                = local.key_vault_id
+  count                = var.create_key_vault ? 1 : 0
+  scope                = azurerm_key_vault.staging[0].id
   role_definition_name = "Key Vault Secrets User"
   principal_id         = local.data_factory_principal_id
 }
